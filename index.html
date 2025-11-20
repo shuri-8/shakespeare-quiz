@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Which Shakespeare Character Are You?</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #1a0f1f;
+        --card: #231127;
+        --muted: #cfbfd9;
+        --accent: #d4a72c;
+        --glass: rgba(255, 255, 255, 0.05);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Inter;
+        background: linear-gradient(180deg, var(--bg), #120a14);
+        color: #f4eef9;
+      }
+      .container {
+        max-width: 960px;
+        margin: 40px auto;
+        padding: 24px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .question {
+        font-family: Playfair Display;
+        font-size: 22px;
+        margin: 8px 0;
+        color: #fcefd6;
+      }
+      .answer {
+        background: var(--glass);
+        padding: 12px;
+        border-radius: 10px;
+        margin: 8px 0;
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        transition: background-color 0.2s, border-color 0.2s;
+      }
+      .answer:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .answer.selected {
+        background: rgba(212, 167, 44, 0.15);
+        border-color: var(--accent);
+      }
+      .btn {
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: transparent;
+        color: #cfbfd9;
+        cursor: pointer;
+        transition: background-color 0.2s, border-color 0.2s;
+      }
+      .btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .btn.primary {
+        background: linear-gradient(90deg, var(--accent), #b98a20);
+        color: #1b0f05;
+        border: none;
+        font-weight: 600;
+      }
+      .btn.primary:hover {
+        background: linear-gradient(90deg, #b98a20, var(--accent));
+      }
+      .char-img {
+        width: 130px;
+        height: 130px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 2px solid var(--accent);
+        margin-bottom: 16px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1 style="font-family: Playfair Display; color: #fcefd6">
+        Which Shakespeare Character Are You?
+      </h1>
+      <!-- Main collage image (visible only on start screen) -->
+      <img
+        id="main-collage-img"
+        src="https://ik.imagekit.io/48ztaw2ix/Gemini_Generated_Image_82uc1t82uc1t82uc.png"
+        alt="A collage of paintings of various Shakespeare characters, including Hamlet, Ophelia, and Romeo and Juliet."
+        style="max-width: 70%; height: auto; display: block; margin: 20px auto"
+      />
+
+      <div id="start">
+        <p>
+          15 curated questions~Discover which iconic Shakespearean character
+          mirrors your personality! From the brooding Hamlet to the ambitious
+          Lady Macbeth, find out who you truly are in the world of Shakespeare.
+        </p>
+        <button class="btn primary" onclick="startQuiz()">Start Quiz</button>
+      </div>
+
+      <div id="quiz" style="display: none">
+        <div id="qtext" class="question"></div>
+        <div id="answers"></div>
+        <button class="btn primary" onclick="nextQ()">Next →</button>
+      </div>
+
+      <!-- Result section, which displays the individual character's image -->
+      <div id="result" style="display: none">
+        <img
+          id="charimg"
+          class="char-img"
+          alt="Your resultant character image"
+        />
+        <h2 id="rtitle"></h2>
+        <p id="rdesc"></p>
+        <button class="btn" onclick="location.reload()">Restart</button>
+      </div>
+    </div>
+
+    <script>
+      // Fixed broken URLs (removed redundant 'h') and ensured all keys are present
+      const CHAR_IMAGES = {
+        Hamlet:
+          "https://ik.imagekit.io/48ztaw2ix/untitled%20folder/maxresdefault.jpg",
+        "Lady Macbeth":
+          "https://ik.imagekit.io/48ztaw2ix/untitled%20folder/lady-macbeth-2-e1356736444509.png",
+        Romeo:
+          "https://ik.imagekit.io/48ztaw2ix/untitled%20folder/claire-danes-leonardo-dicaprio.jpg.webp",
+        Portia:
+          "https://ik.imagekit.io/48ztaw2ix/untitled%20folder/portia.jpeg",
+        Puck: "https://ik.imagekit.io/48ztaw2ix/untitled%20folder/Puck_Shakespeare_painting.webp",
+        Othello:
+          "https://ik.imagekit.io/48ztaw2ix/untitled%20folder/mulreadyothello.jpg",
+        Iago: "https://ik.imagekit.io/48ztaw2ix/untitled%20folder/iago.jpg",
+        Shylock:
+          "https://ik.imagekit.io/48ztaw2ix/untitled%20folder/2215073_com_alpacinosh.webp",
+        Cleopatra:
+          "https://ik.imagekit.io/48ztaw2ix/untitled%20folder/images.jpeg",
+        Juliet:
+          "https://ik.imagekit.io/48ztaw2ix/untitled%20folder/Juliet-Capulet.Romeo-and-Juliet.webp",
+      };
+
+      // Updated RESULTS with the full, humorous "Buzz Vibe" descriptions
+      const RESULTS = {
+        Hamlet:
+          "You are deep, thoughtful, emotional. 🍾  You're the one staring intently at a houseplant, having a profound, slightly weepy discussion about the meaning of life and where that one sock went.Existential, perhaps slightly dramatic.",
+        "Lady Macbeth":
+          "Powerful, ambitious, unstoppable. 🍷  You're currently convincing everyone to do shots and making a five-year plan for world domination. You're feeling fierce, focused, and definitely ready to ring that doorbell.",
+        Romeo:
+          "Romantic, impulsive, passionate. 💘  Every song on the playlist is 'your' song. You're intensely in love with someone you just met, and you're contemplating climbing onto the roof to declare it.Big feelings, zero filter.",
+        Portia:
+          "Logical, fair, intelligent. 🧠  You are the surprisingly sober one mediating the argument about whether pineapple belongs on pizza. Your logic is unshakeable, even if you are occasionally using a wine glass as a gavel.Witty and wise (mostly).",
+        Puck: "Chaotic, funny, magical. ✨  You're not quite sure how you ended up wearing a lampshade, but you know it's hilarious. You thrive on mischief, switching the name tags, and whispering silly secrets.The life of the party, slightly unhinged.",
+        Othello:
+          "Honour-driven, brave, intense. 🛡️  You're ready to passionately defend your best friend/favourite snack/honour against anyone who challenges it. You feel things *deeply*, and right now, that's either intense loyalty or intense hunger.Noble, but maybe a little loud.",
+        Iago: "Strategic, calculating, sharp. 🎲 You're quietly observing everyone else's drunken antics, meticulously collecting gossip, and somehow winning every single card game without trying.Plotting, observant, and definitely not sharing your chips.",
+        Shylock:
+          "Principled, intense, justice-focused. ⚖️  The party ran out of your favourite mixer, and you are not letting it go. You insist on fair retribution—at least one sip of someone else's drink. You are driven by a fierce, specific sense of fairness.Tenacious and focused on the fine print.",
+        Cleopatra:
+          "Magnetic, dramatic, irresistible. 💋  You command the room without even trying. You're reclining dramatically on the sofa, telling an utterly captivating story about a cat, and everyone is spellbound.Glamorous, captivating, and probably wearing too much jewelry.",
+        Juliet:
+          "Idealistic, gentle, loving. 🕯️  You're huddled in a corner with your favourite person, exchanging sweet, possibly sappy declarations of eternal friendship/love/admiration for their shirt. You see the good in everyone (and everything).Sweet, earnest, and maybe a little too much.",
+      };
+
+      const QUESTIONS = [
+        {
+          q: "Your biggest strength?",
+          a: [
+            { t: "Deep thinking", c: "Hamlet" },
+            { t: "Ambition & power", c: "Lady Macbeth" },
+            { t: "Romantic loyalty", c: "Romeo" },
+            { t: "Logic & fairness", c: "Portia" },
+            { t: "Honour & bravery", c: "Othello" },
+            { t: "Strategic mind", c: "Iago" },
+          ],
+        },
+        {
+          q: "Your biggest flaw?",
+          a: [
+            { t: "Overthinking", c: "Hamlet" },
+            { t: "Blinding ambition", c: "Lady Macbeth" },
+            { t: "Acting impulsively", c: "Romeo" },
+            { t: "Being too idealistic", c: "Juliet" },
+            { t: "Jealousy", c: "Othello" },
+            { t: "Manipulation", c: "Iago" },
+          ],
+        },
+        {
+          q: "What drives you most?",
+          a: [
+            { t: "Purpose", c: "Hamlet" },
+            { t: "Power", c: "Lady Macbeth" },
+            { t: "Love", c: "Romeo" },
+            { t: "Duty", c: "Othello" },
+            { t: "Justice", c: "Shylock" },
+            { t: "Charm & influence", c: "Cleopatra" },
+          ],
+        },
+        {
+          q: "How do you approach conflict?",
+          a: [
+            { t: "Think deeply first", c: "Hamlet" },
+            { t: "Take control instantly", c: "Lady Macbeth" },
+            { t: "Try to stay gentle", c: "Juliet" },
+            { t: "Use reasoning", c: "Portia" },
+            { t: "Face it head-on", c: "Othello" },
+            { t: "Manipulate quietly", c: "Iago" },
+          ],
+        },
+        {
+          q: "Your vibe in a group?",
+          a: [
+            { t: "Quiet observer", c: "Hamlet" },
+            { t: "Leader", c: "Lady Macbeth" },
+            { t: "Heart of the group", c: "Romeo" },
+            { t: "Voice of reason", c: "Portia" },
+            { t: "Chaotic fun", c: "Puck" },
+            { t: "Magnetic center", c: "Cleopatra" },
+          ],
+        },
+        {
+          q: "Your love language?",
+          a: [
+            { t: "Deep talks", c: "Hamlet" },
+            { t: "Acts of service", c: "Lady Macbeth" },
+            { t: "Grand gestures", c: "Romeo" },
+            { t: "Gentle affection", c: "Juliet" },
+            { t: "Passion", c: "Cleopatra" },
+          ],
+        },
+        {
+          q: "How do you handle betrayal?",
+          a: [
+            { t: "Break emotionally", c: "Hamlet" },
+            { t: "Plot revenge", c: "Lady Macbeth" },
+            { t: "Lose control", c: "Othello" },
+            { t: "Outsmart them", c: "Portia" },
+            { t: "Exploit it", c: "Iago" },
+          ],
+        },
+        {
+          q: "Your energy feels like…",
+          a: [
+            { t: "Melancholic & poetic", c: "Hamlet" },
+            { t: "Intense & fiery", c: "Lady Macbeth" },
+            { t: "Soft & romantic", c: "Juliet" },
+            { t: "Regal & dramatic", c: "Cleopatra" },
+            { t: "Mischievous", c: "Puck" },
+          ],
+        },
+        {
+          q: "Pick a setting:",
+          a: [
+            { t: "Dark castle", c: "Hamlet" },
+            { t: "Throne room", c: "Lady Macbeth" },
+            { t: "Balcony at night", c: "Juliet" },
+            { t: "Courtroom", c: "Portia" },
+            { t: "War tent", c: "Othello" },
+            { t: "Enchanted forest", c: "Puck" },
+          ],
+        },
+        {
+          q: "What do people admire in you?",
+          a: [
+            { t: "Depth", c: "Hamlet" },
+            { t: "Drive", c: "Lady Macbeth" },
+            { t: "Loyalty", c: "Romeo" },
+            { t: "Intellect", c: "Portia" },
+            { t: "Strength", c: "Othello" },
+            { t: "Charm", c: "Cleopatra" },
+          ],
+        },
+        {
+          q: "What do you fear most?",
+          a: [
+            { t: "Loss of meaning", c: "Hamlet" },
+            { t: "Failure", c: "Lady Macbeth" },
+            { t: "Losing love", c: "Romeo" },
+            { t: "Injustice", c: "Shylock" },
+            { t: "Losing control", c: "Othello" },
+          ],
+        },
+        {
+          q: "How do you respond to love?",
+          a: [
+            { t: "With hesitation", c: "Hamlet" },
+            { t: "With intensity", c: "Lady Macbeth" },
+            { t: "All at once", c: "Romeo" },
+            { t: "Softly & shyly", c: "Juliet" },
+            { t: "With passion & drama", c: "Cleopatra" },
+          ],
+        },
+        {
+          q: "Your social intelligence style?",
+          a: [
+            { t: "Emotional depth", c: "Hamlet" },
+            { t: "Authority", c: "Lady Macbeth" },
+            { t: "Empathy", c: "Juliet" },
+            { t: "Strategy", c: "Iago" },
+            { t: "Charm", c: "Cleopatra" },
+          ],
+        },
+        {
+          q: "Pick a quote vibe:",
+          a: [
+            { t: "To be or not to be", c: "Hamlet" },
+            { t: "Screw your courage", c: "Lady Macbeth" },
+            { t: "My bounty is boundless", c: "Romeo" },
+            { t: "Quality of mercy", c: "Portia" },
+            { t: "Fools these mortals be", c: "Puck" },
+          ],
+        },
+        {
+          q: "Your core identity is…",
+          a: [
+            { t: "Thinker", c: "Hamlet" },
+            { t: "Power-seeker", c: "Lady Macbeth" },
+            { t: "Lover", c: "Romeo" },
+            { t: "Justice-seeker", c: "Shylock" },
+            { t: "Warrior", c: "Othello" },
+            { t: "Strategist", c: "Iago" },
+          ],
+        },
+      ];
+
+      let qi = 0;
+      const answersGiven = Array(QUESTIONS.length).fill(null);
+
+      function startQuiz() {
+        document.getElementById("start").style.display = "none";
+        document.getElementById("quiz").style.display = "block";
+        // Hide the main collage image when the quiz begins
+        document.getElementById("main-collage-img").style.display = "none";
+        loadQ();
+      }
+
+      function loadQ() {
+        const Q = QUESTIONS[qi];
+        document.getElementById("qtext").textContent = `${qi + 1}. ${Q.q}`;
+        const ans = document.getElementById("answers");
+        ans.innerHTML = "";
+
+        Q.a.forEach((o, idx) => {
+          const b = document.createElement("div");
+          b.className = "answer";
+          b.textContent = o.t;
+
+          if (answersGiven[qi] === o.c) b.classList.add("selected");
+
+          b.addEventListener("click", () => {
+            Array.from(ans.children).forEach((ch) =>
+              ch.classList.remove("selected")
+            );
+            b.classList.add("selected");
+            answersGiven[qi] = o.c;
+          });
+
+          ans.appendChild(b);
+        });
+      }
+
+      function nextQ() {
+        if (!answersGiven[qi]) {
+          // Used console.warn instead of alert()
+          console.warn("Please pick an answer before moving on.");
+          return;
+        }
+
+        if (qi < QUESTIONS.length - 1) {
+          qi++;
+          loadQ();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        const missing = answersGiven.findIndex((x) => x === null);
+        if (missing !== -1) {
+          qi = missing;
+          loadQ();
+          // Used console.warn instead of alert()
+          console.warn("Please answer all questions first.");
+          return;
+        }
+
+        const tally = {};
+        Object.keys(RESULTS).forEach((k) => (tally[k] = 0));
+        answersGiven.forEach((ch) => tally[ch]++);
+
+        const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+        const winner = sorted[0][0];
+
+        document.getElementById("quiz").style.display = "none";
+        document.getElementById("result").style.display = "block";
+        document.getElementById("rtitle").textContent = winner;
+        document.getElementById("rdesc").textContent = RESULTS[winner];
+        document.getElementById("charimg").src = CHAR_IMAGES[winner];
+      }
+    </script>
+  </body>
+</html>
